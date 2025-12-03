@@ -10,17 +10,23 @@ const SlugViewer: React.FC = () => {
 
   useEffect(() => {
     const fetchSessionFromSlug = async () => {
+      console.log('SlugViewer: Looking up slug:', slug);
       try {
-        const response = await fetch(`https://mct-ppt-default-rtdb.firebaseio.com/slugs/${slug}.json`);
+        const url = `https://mct-ppt-default-rtdb.firebaseio.com/slugs/${slug}.json`;
+        console.log('SlugViewer: Fetching from:', url);
+        const response = await fetch(url);
         const data = await response.json();
+        console.log('SlugViewer: Response data:', data);
         
         if (data && data.sessionId) {
+          console.log('SlugViewer: Found sessionId:', data.sessionId);
           setSessionId(data.sessionId);
         } else {
+          console.error('SlugViewer: No sessionId found for slug:', slug, 'Data:', data);
           setError(true);
         }
       } catch (err) {
-        console.error('Failed to fetch session from slug:', err);
+        console.error('SlugViewer: Failed to fetch session from slug:', err);
         setError(true);
       } finally {
         setLoading(false);
@@ -29,6 +35,10 @@ const SlugViewer: React.FC = () => {
 
     if (slug) {
       fetchSessionFromSlug();
+    } else {
+      console.error('SlugViewer: No slug provided');
+      setError(true);
+      setLoading(false);
     }
   }, [slug]);
 

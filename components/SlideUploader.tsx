@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Upload, X, Play, Link as LinkIcon, AlertCircle, ArrowLeft, FolderOpen, Link2, Check, AlertTriangle } from 'lucide-react';
-import { createSession, isConfigured, checkSlugAvailability } from '../services/firebase';
+import { createSession, isConfigured, checkSlugAvailability, saveSlugMapping } from '../services/firebase';
 import { openGooglePicker, loadPicker, getSlideData, getSlideThumbnails } from '../services/googlePicker';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../App';
@@ -187,11 +187,9 @@ const SlideUploader: React.FC = () => {
       const customId = user.displayName || "unknown";
       const sessionId = await createSession(title, slides, user.uid, customId, slug, totalSlides);
       
-      // Save slug mapping in Firebase
-      await fetch(`https://mct-ppt-default-rtdb.firebaseio.com/slugs/${slug}.json`, {
-        method: 'PUT',
-        body: JSON.stringify({ sessionId, userId: user.uid, createdAt: Date.now() })
-      });
+      // Save slug mapping in Firebase using authenticated SDK
+      console.log('Saving slug mapping:', slug, '->', sessionId);
+      await saveSlugMapping(slug, sessionId, user.uid);
 
       // Redirect to Dashboard
       navigate('/');

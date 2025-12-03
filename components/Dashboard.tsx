@@ -30,6 +30,7 @@ const Dashboard: React.FC = () => {
         .filter((s: PresentationSession) => s.createdAt > sevenDaysAgo)
         .sort((a, b) => b.createdAt - a.createdAt); // Newest first
 
+      console.log('Dashboard sessions:', recentSessions.map(s => ({ title: s.title, slug: s.slug, id: s.id })));
       setSessions(recentSessions);
       setLoading(false);
     });
@@ -57,7 +58,9 @@ const Dashboard: React.FC = () => {
 
   const handleCopySlug = (slug: string) => {
     const baseUrl = window.location.origin + '/#/';
-    navigator.clipboard.writeText(baseUrl + slug);
+    const fullUrl = baseUrl + slug;
+    console.log('Copying slug URL:', fullUrl, 'Slug:', slug);
+    navigator.clipboard.writeText(fullUrl);
     setCopiedSlug(slug);
     setTimeout(() => setCopiedSlug(null), 2000);
   };

@@ -212,3 +212,19 @@ export const deleteSession = async (sessionId: string, slug?: string): Promise<v
     throw error;
   }
 }
+
+export const saveSlugMapping = async (slug: string, sessionId: string, userId: string): Promise<void> => {
+  if (!db) throw new Error("Firebase Database not initialized");
+  try {
+    const slugRef = ref(db, `slugs/${slug}`);
+    await set(slugRef, {
+      sessionId,
+      userId,
+      createdAt: Date.now()
+    });
+    console.log('Slug mapping saved:', slug, '->', sessionId);
+  } catch (error) {
+    console.error('Error saving slug mapping:', error);
+    throw error;
+  }
+}
