@@ -10,6 +10,7 @@ import {
   orderByChild, 
   equalTo,
   get,
+  remove,
   Database 
 } from 'firebase/database';
 import { 
@@ -188,6 +189,26 @@ export const checkSlugAvailability = async (slug: string): Promise<boolean> => {
     return !snapshot.exists();
   } catch (error) {
     console.error('Error checking slug availability:', error);
+    throw error;
+  }
+}
+
+export const deleteSession = async (sessionId: string, slug?: string): Promise<void> => {
+  if (!db) throw new Error("Firebase Database not initialized");
+  try {
+    // Delete session
+    const sessionRef = ref(db, `sessions/${sessionId}`);
+    await remove(sessionRef);
+    
+    // Delete slug mapping if it exists
+    if (slug) {
+      const slugRef = ref(db, `slugs/${slug}`);
+      await remove(slugRef);
+    }
+    
+    console.log('Session deleted:', sessionId);
+  } catch (error) {
+    console.error('Error deleting session:', error);
     throw error;
   }
 }

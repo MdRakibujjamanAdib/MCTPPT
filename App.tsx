@@ -76,13 +76,10 @@ const App: React.FC = () => {
                 </ProtectedRoute>
             } />
             
-            <Route path="/view/:sessionId" element={
-                <ProtectedRoute>
-                    <SlideViewer />
-                </ProtectedRoute>
-            } />
+            {/* Public viewer - no auth required */}
+            <Route path="/view/:sessionId" element={<SlideViewer />} />
             
-            {/* Slug-based route - must be last before catch all */}
+            {/* Slug-based route - public, no auth required */}
             <Route path="/:slug" element={<SlugViewer />} />
             
             {/* Catch all */}

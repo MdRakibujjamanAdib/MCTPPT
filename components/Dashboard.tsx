@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { subscribeToUserSessions } from '../services/firebase';
+import { subscribeToUserSessions, deleteSession } from '../services/firebase';
 import { logoutUser, loginWithGoogle, getGoogleAccessToken } from '../services/auth';
 import { useAuth } from '../App';
 import { PresentationSession } from '../types';
-import { Plus, MonitorPlay, Smartphone, Clock, LogOut, Copy, Check } from 'lucide-react';
+import { Plus, MonitorPlay, Smartphone, Clock, LogOut, Copy, Check, Trash2 } from 'lucide-react';
 import { LoadingSpinner } from './LoadingSpinner';
 
 const Dashboard: React.FC = () => {
@@ -14,6 +14,7 @@ const Dashboard: React.FC = () => {
   const [isGoogleConnected, setIsGoogleConnected] = useState(false);
   const [connectingGoogle, setConnectingGoogle] = useState(false);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -59,6 +60,20 @@ const Dashboard: React.FC = () => {
     navigator.clipboard.writeText(baseUrl + slug);
     setCopiedSlug(slug);
     setTimeout(() => setCopiedSlug(null), 2000);
+  };
+
+  const handleDeleteSession = async (session: PresentationSession) => {
+    if (!confirm(`Delete "${session.title}"? This cannot be undone.`)) return;
+    
+    setDeletingId(session.id);
+    try {
+      await deleteSession(session.id, session.slug);
+    } catch (error) {
+      console.error('Failed to delete session:', error);
+      alert('Failed to delete presentation. Please try again.');
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   if (loading) return <div className="h-screen bg-black flex justify-center items-center"><LoadingSpinner /></div>;
@@ -216,6 +231,14 @@ const Dashboard: React.FC = () => {
                                 <Link to={`/remote/${session.id}`} className="flex-1 py-2 text-center text-xs font-bold bg-purple-900/20 hover:bg-purple-900/40 rounded text-purple-400">
                                     Remote
                                 </Link>
+                                <button
+                                  onClick={() => handleDeleteSession(session)}
+                                  disabled={deletingId === session.id}
+                                  className="px-3 py-2 text-center text-xs font-bold bg-red-900/20 hover:bg-red-900/40 rounded text-red-400 hover:text-red-300 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                                  title="Delete presentation"
+                                >
+                                  {deletingId === session.id ? '...' : <Trash2 size={14} />}
+                                </button>
                             </div>
                         </div>
                     ))}
